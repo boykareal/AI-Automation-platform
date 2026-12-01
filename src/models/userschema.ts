@@ -1,5 +1,13 @@
-import mongoose from "mongoose";
-import { lowercase } from "zod";
+import mongoose, {Types} from "mongoose";
+
+
+export interface IUser{
+    _id:Types.ObjectId,
+    firebaseUid: string,
+    name: string,
+    email: string,
+    profilePicture:string
+}
 
 const userSchema = new mongoose.Schema({
     firebaseUid:{
