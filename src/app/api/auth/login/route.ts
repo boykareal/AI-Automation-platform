@@ -1,14 +1,14 @@
 import User, {IUser} from "@/models/userschema"
 import {app} from "../../../../lib/firebase.config"
 import { getAuth } from "firebase-admin/auth"
-import { after } from "node:test"
 import jwt from "jsonwebtoken"
 import { NextResponse } from "next/server"
 import { HydratedDocument } from "mongoose"
-
+import connectDB from "../../../../lib/db";
 
 export async function POST(req: Request){
     try {
+        await connectDB();
         const {token} = await req.json()
         if(!token){
             return Response.json(
@@ -38,7 +38,9 @@ export async function POST(req: Request){
         const jwttoken = jwt.sign({userId: user!._id}, process.env.JWT_SECRET!,{expiresIn:"7d"});
 
         const response = NextResponse.json(
-            {message: "Login successful"},
+            {message: "Login successful",
+              user:user
+            },
             {status: 200}
         );
 
