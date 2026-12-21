@@ -1,3 +1,4 @@
+"use client"
 import { cn } from "cn"
 import {FaGoogle} from "react-icons/fa"
 import { Button } from "@/components/ui/button"
@@ -15,7 +16,7 @@ import {
   FieldLabel,
   FieldSeparator,
 } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+import {useRouter} from "next/navigation"
 import { signInWithPopup } from "firebase/auth"
 import { auth, googleProvider } from "@/lib/firebase"
 import axios from "axios"
@@ -26,6 +27,7 @@ export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"div">) {
+  const router = useRouter();
   const dispatch = useDispatch();
   async function handleSubmit(){
     try {
@@ -36,7 +38,11 @@ export function LoginForm({
           token
         }
       );
-      dispatch(setUserData(response.data.user))
+
+      if(response.status === 200){
+        dispatch(setUserData(response.data.user))
+        router.replace("/home")
+      }
     } catch (error) {
       console.log(error);
     }

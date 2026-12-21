@@ -1,14 +1,13 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { Types } from "mongoose";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-export interface IUserClient{
-  _id: Types.ObjectId;
+export interface IUserClient {
+  _id: string;
   firebaseUid: string;
   email: string;
   name: string;
   profilePicture: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
   __v: number;
 }
 
@@ -17,23 +16,23 @@ export interface UserState {
 }
 
 const initialState: UserState = {
-    userData:null
+  userData: null,
 };
 
 export const userSlice = createSlice({
   name: "user",
-  initialState: {
-    userData: null,
-  },
+  initialState,
   reducers: {
+    setUserData: (state, action: PayloadAction<IUserClient>) => {
+      state.userData = action.payload;
+    },
 
-    setUserData:(state,action)=>{
-        state.userData = action.payload
-    }
+    clearUserData: (state) => {
+      state.userData = null;
+    },
   },
 });
 
-// Action creators are generated for each case reducer function
-export const { setUserData } = userSlice.actions;
+export const { setUserData, clearUserData } = userSlice.actions;
 
 export default userSlice.reducer;

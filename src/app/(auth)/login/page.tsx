@@ -14,7 +14,7 @@ export default function loginPage(){
       if (user) {
         router.replace("/home");
       }
-    }, [user, router]);
+    }, [user]);
     return (
         <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,#2b2f3a_0%,#191b21_55%,#121317_100%)] px-4 py-12 text-white">
             <div 

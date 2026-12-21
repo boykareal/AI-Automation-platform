@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import StoreProvider from "@/redux/storeProvider";
-import { verifyUser } from "@/lib/helper";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,12 +23,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-    const user = await verifyUser()
-
   return (
     <html lang="en">
       <body>
-        <StoreProvider initialUser={JSON.parse(JSON.stringify(user))}>
+        <StoreProvider>
           {children}
         </StoreProvider>
       </body>
