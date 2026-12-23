@@ -18,6 +18,7 @@ import { WorkflowIcon } from "@/components/icons/WorkflowIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { IAgentClient } from "@/types/agent";
 
 const darkPanel =
   "rounded-3xl border border-white/10 bg-white/[0.04] shadow-[0_20px_60px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl";
@@ -39,15 +40,6 @@ const SUGGESTED_TOOLS = [
   "database_query",
 ];
 
-interface CreatedAgent {
-  _id: string;
-  name: string;
-  knowledgeBase: string;
-  instructions: string;
-  tools: string[];
-  isActive: boolean;
-}
-
 export default function CreateAgentPage() {
   const [name, setName] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -58,7 +50,7 @@ export default function CreateAgentPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [createdAgent, setCreatedAgent] = useState<CreatedAgent | null>(null);
+  const [createdAgent, setCreatedAgent] = useState<IAgentClient | null>(null);
 
   function addTool(rawValue: string) {
     const cleaned = rawValue.trim();

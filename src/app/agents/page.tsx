@@ -10,6 +10,8 @@ import {
   Bot,
   Eye,
   Loader2,
+  Pause,
+  Play,
   Plus,
   RefreshCw,
   Search,
@@ -21,6 +23,7 @@ import {
 import { WorkflowIcon } from "@/components/icons/WorkflowIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { AgentStatusFilter, IAgentClient } from "@/types/agent";
 
 const darkPanel =
   "rounded-3xl border border-white/10 bg-white/[0.04] shadow-[0_20px_60px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl";
@@ -28,19 +31,6 @@ const ghostBtn =
   "rounded-xl border border-white/10 bg-white/[0.05] text-zinc-300 transition hover:bg-white/10 hover:text-white";
 const whiteBtn =
   "rounded-xl border-0 bg-white text-zinc-900 transition hover:bg-zinc-200 hover:text-zinc-900";
-
-interface Agent {
-  _id: string;
-  name: string;
-  knowledgeBase: string;
-  instructions: string;
-  tools: string[];
-  isActive: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-type StatusFilter = "all" | "active" | "paused";
 
 function formatDate(iso?: string) {
   if (!iso) return "Just now";
@@ -54,19 +44,20 @@ function formatDate(iso?: string) {
 }
 
 export default function AgentsPage() {
-  const [agents, setAgents] = useState<Agent[]>([]);
+  const [agents, setAgents] = useState<IAgentClient[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unauthorized, setUnauthorized] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<AgentStatusFilter>("all");
 
-  const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
+  const [selectedAgent, setSelectedAgent] = useState<IAgentClient | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
 
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -109,7 +100,7 @@ export default function AgentsPage() {
     void fetchAgents();
   }, [fetchAgents]);
 
-  async function handleInspect(agent: Agent) {
+  async function handleInspect(agent: IAgentClient) {
     setSelectedAgent(agent);
     setDetailError(null);
     setLoadingDetail(true);
@@ -129,6 +120,42 @@ export default function AgentsPage() {
       }
     } finally {
       setLoadingDetail(false);
+    }
+  }
+
+  async function handleToggleActive(agent: IAgentClient) {
+    const nextStatus = !agent.isActive;
+    try {
+      setTogglingId(agent._id);
+      setError(null);
+      setDetailError(null);
+
+      const response = await axios.patch(`/api/agents/newagents/${agent._id}`, {
+        isActive: nextStatus,
+      });
+
+      const updated: IAgentClient = response.data?.message ?? {
+        ...agent,
+        isActive: nextStatus,
+      };
+
+      setAgents((prev) =>
+        prev.map((item) => (item._id === agent._id ? updated : item))
+      );
+      if (selectedAgent?._id === agent._id) {
+        setSelectedAgent(updated);
+      }
+    } catch (err) {
+      const message = axios.isAxiosError(err)
+        ? err.response?.data?.message ||
+          "Could not update agent status. Please try again."
+        : "Something went wrong while updating the agent status.";
+      setError(message);
+      if (selectedAgent?._id === agent._id) {
+        setDetailError(message);
+      }
+    } finally {
+      setTogglingId(null);
     }
   }
 
@@ -391,6 +418,7 @@ export default function AgentsPage() {
                 {filteredAgents.map((agent) => {
                   const isConfirmingDelete = confirmDeleteId === agent._id;
                   const isDeleting = deletingId === agent._id;
+                  const isToggling = togglingId === agent._id;
                   const visibleTools = agent.tools.slice(0, 3);
                   const hiddenToolCount =
                     agent.tools.length - visibleTools.length;
@@ -511,8 +539,35 @@ export default function AgentsPage() {
                             <Button
                               type="button"
                               variant="outline"
+                              disabled={isToggling}
+                              aria-label={`${agent.isActive ? "Pause" : "Activate"} ${agent.name}`}
+                              title={agent.isActive ? "Pause agent" : "Activate agent"}
+                              onClick={() => void handleToggleActive(agent)}
+                              className={`h-8 px-2.5 text-xs ${
+                                agent.isActive
+                                  ? ghostBtn
+                                  : "rounded-xl border border-emerald-400/25 bg-emerald-500/10 text-emerald-200 transition hover:bg-emerald-500/20 hover:text-white"
+                              }`}
+                            >
+                              {isToggling ? (
+                                <Loader2 className="size-3.5 animate-spin" />
+                              ) : agent.isActive ? (
+                                <>
+                                  <Pause className="size-3.5" />
+                                  Pause
+                                </>
+                              ) : (
+                                <>
+                                  <Play className="size-3.5" />
+                                  Activate
+                                </>
+                              )}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
                               onClick={() => void handleInspect(agent)}
-                              className={`h-8 px-3 text-xs ${ghostBtn}`}
+                              className={`h-8 px-2.5 text-xs ${ghostBtn}`}
                             >
                               <Eye className="size-3.5" />
                               View
@@ -655,6 +710,26 @@ export default function AgentsPage() {
                 Created {formatDate(selectedAgent.createdAt)}
               </span>
               <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={togglingId === selectedAgent._id}
+                  onClick={() => void handleToggleActive(selectedAgent)}
+                  className={`h-9 px-3.5 text-xs ${
+                    selectedAgent.isActive
+                      ? ghostBtn
+                      : "rounded-xl border border-emerald-400/25 bg-emerald-500/10 text-emerald-200 transition hover:bg-emerald-500/20 hover:text-white"
+                  }`}
+                >
+                  {togglingId === selectedAgent._id ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : selectedAgent.isActive ? (
+                    <Pause className="size-3.5" />
+                  ) : (
+                    <Play className="size-3.5" />
+                  )}
+                  {selectedAgent.isActive ? "Pause Agent" : "Activate Agent"}
+                </Button>
                 <Button
                   type="button"
                   variant="outline"
