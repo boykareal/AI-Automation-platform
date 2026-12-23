@@ -68,44 +68,44 @@ export default function homepage(){
                 <DropdownMenuTrigger
                   render={<Button variant="outline" className={iconBtn} />}
                 >
-                  <DropdownMenuContent
-                    align="end"
-                    className={`w-56 ${menuContent}`}
-                  >
-                    <DropdownMenuItem>
-                      <Link
-                        href={"/agents"}
-                        className="flex items-center hover:text-white gap-2.5 py-2.5"
-                      >
-                        <Bot />
-                        My Agents
-                      </Link>
-                    </DropdownMenuItem>
-
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <Link
-                        href={"/agents/newagents"}
-                        className="flex items-center hover:text-white gap-2.5 py-2.5"
-                      >
-                        <Plus />
-                        Create New Agent
-                      </Link>
-                    </DropdownMenuItem>
-
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <Link
-                        href={"/integrations"}
-                        className="flex items-center hover:text-white gap-2.5 py-2.5"
-                      >
-                        <Settings2 />
-                        Integrations
-                      </Link>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
                   <WorkflowIcon />
                 </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className={`w-56 ${menuContent}`}
+                >
+                  <DropdownMenuItem>
+                    <Link
+                      href={"/agents"}
+                      className="flex w-full items-center gap-2.5 py-2.5 hover:text-white"
+                    >
+                      <Bot />
+                      My Agents
+                    </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator className={menuSeparator} />
+                  <DropdownMenuItem>
+                    <Link
+                      href={"/agents/newagents"}
+                      className="flex w-full items-center gap-2.5 py-2.5 hover:text-white"
+                    >
+                      <Plus />
+                      Create New Agent
+                    </Link>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator className={menuSeparator} />
+                  <DropdownMenuItem>
+                    <Link
+                      href={"/integrations"}
+                      className="flex w-full items-center gap-2.5 py-2.5 hover:text-white"
+                    >
+                      <Settings2 />
+                      Integrations
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
               </DropdownMenu>
 
               <DropdownMenu>
