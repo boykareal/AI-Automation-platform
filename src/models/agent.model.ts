@@ -25,9 +25,10 @@ const agentSchema = new mongoose.Schema({
         }
     ],
     isActive:{
+        type:Boolean,
         default:true
     }
 },{timestamps:true})
 
-const Agent=mongoose.model("Agent",agentSchema)
+const Agent = mongoose.models.Agent || mongoose.model("Agent", agentSchema)
 export default Agent

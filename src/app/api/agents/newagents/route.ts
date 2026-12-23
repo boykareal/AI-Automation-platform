@@ -1,47 +1,82 @@
 import Agent from "@/models/agent.model";
+import connectDB from "@/lib/db";
+import { getAuthUser } from "@/lib/helper";
 
-export async function POST(req:Request){
+export async function POST(req: Request) {
     try {
-        const body = await req.json();
-        const {name,knowledgeBase,instructions,tools} = body;
-        if(!name || !knowledgeBase || !instructions || !tools){
+        await connectDB();
+
+        const user = await getAuthUser();
+        if (!user) {
             return Response.json(
-                {message:"send all credentials"},
-                {status:400}
-            )
+                { message: "Unauthorized" },
+                { status: 401 }
+            );
         }
 
-        const userId = req.user?._id
+        const body = await req.json();
+        const { name, knowledgeBase, instructions, tools, isActive } = body;
+
+        const trimmedName = typeof name === "string" ? name.trim() : "";
+        const trimmedKnowledgeBase = typeof knowledgeBase === "string" ? knowledgeBase.trim() : "";
+        const trimmedInstructions = typeof instructions === "string" ? instructions.trim() : "";
+        const cleanedTools = Array.isArray(tools)
+            ? tools
+                  .filter((tool): tool is string => typeof tool === "string")
+                  .map((tool) => tool.trim())
+                  .filter(Boolean)
+            : [];
+
+        if (!trimmedName || !trimmedKnowledgeBase || !trimmedInstructions) {
+            return Response.json(
+                { message: "Name, knowledge base, and instructions are required" },
+                { status: 400 }
+            );
+        }
 
         const agent = await Agent.create({
-            name,knowledgeBase,instructions,tools
-        })
+            userId: user._id,
+            name: trimmedName,
+            knowledgeBase: trimmedKnowledgeBase,
+            instructions: trimmedInstructions,
+            tools: cleanedTools,
+            isActive: typeof isActive === "boolean" ? isActive : true,
+        });
 
         return Response.json(
-            {message:agent},
-            {status:201}
-        )
+            { message: agent },
+            { status: 201 }
+        );
     } catch (error) {
-        return Response.json({message:`Something went wrong while creating agent: ${error}`},
-            {status:500}
-        )
+        return Response.json(
+            { message: `Something went wrong while creating agent: ${error}` },
+            { status: 500 }
+        );
     }
 }
 
-export async function GET(req:Request){
+export async function GET() {
     try {
-        const userId = req.user?._id
-        const agents=await Agent.find({
-            userId  
-        })
+        await connectDB();
 
-        return Response.json({message:agents},
-            {status:200}
-        )
+        const user = await getAuthUser();
+        if (!user) {
+            return Response.json(
+                { message: "Unauthorized" },
+                { status: 401 }
+            );
+        }
+
+        const agents = await Agent.find({ userId: user._id }).sort({ createdAt: -1 });
+
+        return Response.json(
+            { message: agents },
+            { status: 200 }
+        );
     } catch (error) {
-        return Response.json({message:`error occured while fetching agents: ${error}`},
-            {status:500}
-        )  
+        return Response.json(
+            { message: `Error occurred while fetching agents: ${error}` },
+            { status: 500 }
+        );
     }
 }
-
